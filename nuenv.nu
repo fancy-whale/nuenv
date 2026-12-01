@@ -5,7 +5,7 @@ let env_change_closure = {|before, after|
         if ($env_file | path exists) {
             if ($env_file | path type | str ends-with "file") {
                 let env_names = ($env | columns)
-                let env_keys = (open $env_file | lines | parse '{key}={value}' | get key)
+                let env_keys = (open $env_file --raw | lines | parse '{key}={value}' | get key)
                 let keys_to_unset = ($env_keys | where { |key| $key in $env_names })
                 if (not ($keys_to_unset | is-empty)) {
                     hide-env ...$keys_to_unset
@@ -18,7 +18,7 @@ let env_change_closure = {|before, after|
     if ($after | path join ".env" | path exists) {
         if ($after | path join ".env" | path type | str ends-with "file") {
             let env_file = ($after | path join ".env")
-            open $env_file | lines | parse "{key}={value}" | transpose -r -d | load-env
+            open $env_file --raw | lines | parse "{key}={value}" | transpose -r -d | load-env
             print $"(ansi magenta)Loaded env vars from ($env_file)(ansi reset)"
         }
     }
